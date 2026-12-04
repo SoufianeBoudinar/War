@@ -264,9 +264,31 @@
 	- I need to find someway to link this Jframe and Jpanel junk to my existing code 
 
 
-	- JPanel constructor is called first and, then Panel constructer after, JPanel constructor calls          	repaint(), so it runs the overrided version, and because Panel constructor isn't called yet, deckImages 	is null
+	- JPanel constructor is called first and, then Panel constructer after, JPanel constructor calls          	repaint(), so it runs the overrided version, and because Panel constructor isn't called yet, 		deckImages is null
 
+    	(How the gui behaves)
+    	-Timer ticks → actionPerformed → move() updates numbers → repaint() requests a redraw → Swing calls 	paintComponent → draw() stamps images at those numbers
+	
+	(How I want the animation to be)
+	- for the animation:
+		- the center of the board is 223(deckYMax)
+		- so the velocityY should be 223/4 = 55.75  
+		- every 0.5 secs there will be 7 animation images
+		- that means 30/7 = 4.286 so 4 frames/ticks for each image
 
+	- for the deck getting filled:
+		- deck has 54 cards
+		- I have 7 deck state images 
+		- so the deck image should change every 7 card
+		- how many seconds should the wait for change take?
+		- lets try 0.5 secs
+		- so 7*0.5 = 3.5 secs 
+		- the whole deck fill sequence should take 3.5 seconds
+		- how will the code know that the deck is getting filled?
+		- try every time an image reaches center increment a variable by 1
+		- when that variable reaches 7 then go to next image
+	
+	
 
 
 

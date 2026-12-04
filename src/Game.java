@@ -23,7 +23,11 @@ public class Game extends JFrame{
 }
 
 class Panel extends JPanel implements ActionListener {
-    int c = 0;
+    int tick = 1;
+    int deckIndex = 0;
+    int animationIndex = 0;
+    boolean intro = true;
+    boolean playing;
     int tableWidth = 960;
     int tableHeight = 540;
 
@@ -33,8 +37,6 @@ class Panel extends JPanel implements ActionListener {
 
     //Images
     Image backGroundImage;
-    Image deckImage;
-
     ArrayList<Image> deckImages;
     ArrayList<Image> AnimationImages;
     String[] deckStackImages = {
@@ -60,13 +62,20 @@ class Panel extends JPanel implements ActionListener {
             "./assets/animation/tilt_R30.png",
     };
 
-    //Deck
+
     int offsetX = -4;
     int offsetY = -12;
-    int deckX = (tableWidth - cardWidth)/2 + offsetX;
-    int deckY = 0;
+
+    //Falling cards
+    int fallingCardX = (tableWidth - cardWidth)/2 + offsetX;
+    int fallingCardY = 0;
     int velocityX;
-    int velocityY = 20;
+    int velocityY = 55;
+
+    //Deck
+    int deckX = (tableWidth - cardWidth)/2 + offsetX;
+    int deckY = (tableHeight - cardWidth)/2 + offsetY;
+
 
     //Deck loop
     Timer gameLoop;
@@ -93,48 +102,84 @@ class Panel extends JPanel implements ActionListener {
         gameLoop.start();
     }
 
-    public void makeFallingCardAnimation(){
-
-    }
-
-    public void move() {
-        int deckYMax = (tableHeight - cardWidth)/2 + offsetY;
-        // Corrects postion of falling card
-        if (deckY >= deckYMax) {
-            deckY = deckYMax;
-            return;
-        } else
-            deckY += velocityY;
-    }
-
+    // Overridden methods
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
-        draw(g);
-    }
-
-    public void draw(Graphics g) {
-        //Background
-        g.drawImage(backGroundImage, 0, 0, tableWidth, tableHeight, null);
-        g.drawImage(deckImage, deckX, deckY, cardWidth, cardHeight, null);
+        if (intro)
+            drawIntro(g);
+        if (playing)
+            drawPlaying(g);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        move();
+        if (intro)
+            moveIntro();
+        if (playing)
+            movePlaying();
         repaint();// Automatically calls paintComponent
-        System.out.println(c++);
+        tick();
     }
 
-    @Override
-    public void repaint() {
-        if (deckImages == null)
-            super.repaint();
-        else  {
-            for (int i = 0; i <= deckImages.size(); i++) {
-                this.deckImage = deckImages.get(i);
-                super.repaint();
+    // Custom methods
+    public void moveIntro() {
+        int fallingCardYMax = (tableHeight - cardHeight)/2 - offsetY - cardHeight;
+
+        // Corrects postion of falling card
+        if (fallingCardY >= fallingCardYMax) {
+            fallingCardY = 0;
+        } else
+            fallingCardY += velocityY;
+
+    }
+
+    public void movePlaying(){}
+
+    public void drawIntro(Graphics g) {
+        //Background
+        g.drawImage(backGroundImage, 0, 0, tableWidth, tableHeight, null);
+
+        //Deck
+        updateDeckIntro(g);
+
+        //Falling cards
+        updateFallingCard(g);
+    }
+
+    public void drawPlaying(Graphics g) {
+        //Background
+        g.drawImage(backGroundImage, 0, 0, tableWidth, tableHeight, null);
+
+        //Deck
+        g.drawImage(deckImages.get(6), deckX, deckY, cardWidth, cardHeight, null);
+    }
+
+    public void updateDeckIntro(Graphics g) {
+        if (tick % 30 == 0) {
+            if (deckIndex < 6) {
+                intro = false;
+                playing = true;
+                deckIndex++;
             }
         }
+        g.drawImage(deckImages.get(deckIndex), deckX, deckY, cardWidth, cardHeight, null);
+    }
+
+    public void updateFallingCard(Graphics g) {
+        if (tick % 4 == 0) {
+            animationIndex ++;
+            if (animationIndex > 9) animationIndex = 0;
+        }
+        g.drawImage(AnimationImages.get(animationIndex), fallingCardX, fallingCardY, cardWidth, cardHeight, null);
+    }
+
+    public void tick() {
+        tick ++;
+        if (tick > 60) tick = 1;
+    }
+
+    public void introAnimation(){
+
     }
 }
