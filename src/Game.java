@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import javax.swing.*;
 
 public class Game extends JFrame{
-
     Panel panel;
     public Game() {
         int windowWidth = 960;
@@ -24,6 +23,7 @@ public class Game extends JFrame{
 }
 
 class Panel extends JPanel implements ActionListener {
+    int c = 0;
     int tableWidth = 960;
     int tableHeight = 540;
 
@@ -122,7 +122,8 @@ class Panel extends JPanel implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent e) {
         move();
-        repaint(); // Automatically calls paintComponent
+        repaint();// Automatically calls paintComponent
+        System.out.println(c++);
     }
 
     @Override
