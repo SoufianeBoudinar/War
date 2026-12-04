@@ -20,7 +20,7 @@ public class Deck {
 
 
     // Fill up deck with cards loops and addCard method
-    private void makeDeck() {
+    public void makeDeck() {
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 4; j++){
                 addCard(new Number(j, i));
@@ -40,6 +40,10 @@ public class Deck {
         for (int i = 0; i < 2; i++){
             addCard(new Joker(i));
         }
+    }
+
+    public void deckAnimation(){
+
     }
 
     // Add card to deck

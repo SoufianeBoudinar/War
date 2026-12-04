@@ -245,7 +245,50 @@
 		-> I can put those conditions inside the constructor of the Card class to make the code 
 		more organized
 	
-	
+	(Adding GUI)	
+	- Downloaded Pixel arts assets
+	- Learned about JFrame and JPanel
+	- Added an App class file that has App class extends JFrame and Panel class extends JPanel
+	- App responsible for initializing game window
+	- Panel responsible for loading assets and updating when moving cards
+	- Thinking how to link game logic with this
+
+	(Make deck animation)
+	- A new card starts every 3 frames and each takes 12 to land, so about 4 cards are in the air at once	- A steady stream reads as a deck pouring in. One card at a time looks like a slideshow
+	- from top of panel to bottom is deckY = 223, cardHeight = 70
+	- there is plenty of space 3 cards but not 4
+	- I will try 4 velocityY
+	- velocity 4 is too slow I made it 15, but now I need to make something to stop the image in the deck 	position
+	- I will have to make another stack object to store the image objects when they fall
+	- I don't want to do that, I will be creating other objects while I already have them
+	- I need to find someway to link this Jframe and Jpanel junk to my existing code 
+
+
+	- JPanel constructor is called first and, then Panel constructer after, JPanel constructor calls          	repaint(), so it runs the overrided version, and because Panel constructor isn't called yet, deckImages 	is null
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

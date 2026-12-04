@@ -1,5 +1,7 @@
 import game.*;
 
+import java.io.IOException;
+
 public class Main {
     Deck deck = new Deck();
     Table table = new Table();
@@ -10,6 +12,7 @@ public class Main {
     Player player1 = new Player(table, hand1, discardPile1, 1);
     Player player2 = new Player(table, hand2, discardPile2, 2);
 
+    // Game logic variables
     public boolean iswar = false;
     public boolean matchend = false;
     public int winner;
@@ -119,7 +122,11 @@ public class Main {
         return result;
     }
 
-    void main() {
+    void main() throws IOException {
+
+        // Initialize game
+        Game game = new Game();
+
         // Set game
         deck.shuffleDeck();
         deck.dealCards(hand1, hand2);
@@ -154,6 +161,5 @@ public class Main {
         System.out.println("Player 1: hand size: "+hand1.handSize()+", pile size: "+discardPile1.discardSize());
         System.out.println("Player 2: hand size: "+hand2.handSize()+", pile size: "+discardPile2.discardSize());
         System.out.println("=======================");
-
     }
 }

@@ -59,5 +59,5 @@ public class Card {
         System.out.println(symbol);
     };
     // Use this to see color intensity in your terminal
-    // for i in {0..255}; do printf "\x1b[48;5;${i}m %3d \x1b[0m" "$i"; if [ $((($i + 1) % 16)) -eq 0 ]; then echo; fi; done
+    // for i in {0..255}; do printf "\x1b[48;5;${i}m %3d \x1b[0m" "$i"; if [ $((($i + 1) % 16)) -eq 0 ]; then echo; if done
 }
