@@ -29,6 +29,19 @@ public class Card {
         return rank;
     }
 
+    public String getImageName() {
+        String letter = "";
+        switch (suit) {
+            case "Hearts" -> letter = "h";
+            case "Diamonds" -> letter = "d";
+            case "Spades" -> letter = "s";
+            case "Clubs" -> letter = "c";
+            case "Colored Joker" -> { return "j1"; }
+            case "Joker" -> { return "j2"; }
+        }
+        return letter + type.toLowerCase();
+    }
+
     public void displayCard() {
         String symbol = "";
         String red;

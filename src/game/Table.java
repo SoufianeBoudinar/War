@@ -16,10 +16,10 @@ public class Table {
         int last_rank = table.peek().getRank();
         int be_last_rank = table.elementAt(table.size() - 2).getRank();
         if (last_rank > be_last_rank) {
-            return 1;
-        } else if (last_rank < be_last_rank) {
             return 2;
-        }else {
+        } else if (last_rank < be_last_rank) {
+            return 1;
+        } else {
             return 0;
         }
     }
@@ -52,6 +52,10 @@ public class Table {
         Card card = table.elementAt(index);
         table.removeElementAt(index);
         return card;
+    }
+
+    public Card cardAt(int index) {
+        return table.elementAt(index);
     }
 
     //Get last item from table

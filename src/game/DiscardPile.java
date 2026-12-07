@@ -32,4 +32,9 @@ public class DiscardPile {
     public int discardSize() {
         return discard_pile.size();
     }
+
+    public Card topCard() {
+        if (discard_pile.empty()) return null;
+        return discard_pile.peek();
+    }
 }
