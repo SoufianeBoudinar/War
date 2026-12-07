@@ -1,5 +1,13 @@
 package cards;
 
+/**
+ * Base class of all playing cards. A card has a suit, a color and a rank.
+ * The rank is computed by each subclass and is used to compare cards
+ * (from 1 for the 2 up to 14 for the joker).
+ *
+ * @author Soufiane Boudinar
+ */
+
 public class Card {
 
     protected static final String[] suits = {"Hearts", "Diamonds", "Spades", "Clubs","Joker", "Colored Joker"};
@@ -25,10 +33,21 @@ public class Card {
         }
     }
 
+    /**
+     * Returns the rank of this card, used to decide which card wins a round.
+     * Two cards with the same rank start a war.
+     *
+     * @return the rank, from 1 (the 2) to 14 (the joker)
+     */
     public int getRank () {
         return rank;
     }
 
+    /**
+     * Returns the name of this card, used to load in the image of the card.
+     *
+     * @return the name
+     */
     public String getImageName() {
         String letter = "";
         switch (suit) {

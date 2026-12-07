@@ -1,5 +1,11 @@
 package cards;
 
+/**
+ * Court card (jack, queen or king). Its rank is computed in the
+ * constructor (ranks 10 to 12).
+ *
+ * @author Soufiane Boudinar
+ */
 public class Court extends Card {
     private final String[][] faces = {{"K", "Q", "J"}, {"12", "11", "10"}};
     private String face;

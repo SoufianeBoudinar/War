@@ -1,5 +1,11 @@
 package cards;
 
+/**
+ * Joker card. The two jokers of the deck have the same rank (14)
+ * and beat every other card.
+ *
+ * @author Soufiane Boudinar
+ */
 public class Joker extends Card {
 
     public Joker(int cindex) {

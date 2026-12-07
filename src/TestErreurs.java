@@ -2,8 +2,10 @@ import cards.Ace;
 import cards.Number;
 import game.*;
 
-// Tests of error scenarios (E1-E4) and of the main game rules (V1-V3).
-// Run it from the compiled classes: java -cp out/production/War TestErreurs
+/** Tests the error scenarios (E1 to E4) and the main rules (V1 to V3).
+ *
+ * @author Soufiane Boudinar
+*/
 public class TestErreurs {
     static int passed = 0;
     static int failed = 0;

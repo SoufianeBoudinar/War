@@ -4,6 +4,12 @@ import cards.Card;
 
 import java.util.Stack;
 
+/**
+ * Hand of a player: a face-down pile of cards stored in a
+ * {@code Stack<Card>}. The player always plays the top card.
+ *
+ * @author Soufiane Boudinar
+ */
 public class Hand {
     private Stack<Card> hand;
     public Hand(){
@@ -18,6 +24,11 @@ public class Hand {
         return hand.pop();
     }
 
+    /** Checks if hand is empty
+     * Improtant because if both discard pile and hand are empty player loses
+     *
+     * @return boolean
+     */
     public boolean isEmpty() {
         return hand.empty();
     }

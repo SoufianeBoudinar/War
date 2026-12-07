@@ -4,6 +4,13 @@ import cards.Card;
 
 import java.util.Stack;
 
+/**
+ * Discard pile of a player: the cards the player has won.
+ * The last card won is the one displayed. When the hand is empty,
+ * this pile becomes the new hand (rule R5).
+ *
+ * @author Soufiane Boudinar
+ */
 public class DiscardPile {
     private Stack<Card> discard_pile;
 
@@ -18,6 +25,12 @@ public class DiscardPile {
     public Card fromDiscard() {
         return discard_pile.pop();
     }
+
+    /** Checks if discard pile is empty
+     * Improtant because if both discard pile and hand are empty player loses
+     *
+     * @return boolean
+     */
     public boolean isEmpty() {
         return discard_pile.empty();
     }

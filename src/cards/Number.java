@@ -1,5 +1,11 @@
 package cards;
 
+/**
+ * Numbered card from 2 to 10. Its rank is computed in the constructor
+ * (ranks 1 to 9).
+ *
+ * @author Soufiane Boudinar
+ */
 public class Number extends Card {
 
     private final int[][] values = {{2, 3, 4, 5, 6, 7, 8, 9, 10}, {1, 2, 3, 4, 5, 6, 7, 8, 9}};

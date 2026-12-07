@@ -1,6 +1,14 @@
 import game.*;
 import cards.Card;
 
+/**
+ * Rules of the game. It creates all the objects of a match (deck, table,
+ * two hands, two discard piles, two players), plays the rounds and wars,
+ * and decides the winner. The graphical classes call it but do not
+ * contain any rule.
+ *
+ * @author Soufiane Boudinar
+ */
 public class Logic {
     Deck deck = new Deck();
     Table table = new Table();
@@ -23,14 +31,20 @@ public class Logic {
     int round = 0;
     int warStep = 0;
 
+    /**
+     * Creates a new match: shuffles the deck and deals 27 cards to each hand.
+     */
     public Logic() {
         // Set up a new game
         deck.shuffleDeck();
         deck.dealCards(hand1, hand2);
     }
 
-    // Decide war winner
-    // Check hand and discardPile, if both are empty then declare war end
+    /**
+     * Ends a war when a player has no card left to continue it (rule R9).
+     * It sets {@code warwinner} to the other player and clears {@code iswar}.
+     * It separates the end of a war from the end of the match.
+     */
     public void warWinner() {
         if (hand1.isEmpty() && discardPile1.isEmpty()) {
             warwinner = 2;
@@ -45,8 +59,11 @@ public class Logic {
         }
     }
 
-    // Decide match winner
-    // Check hand and discardPile, if both are empty then declare match end
+    /**
+     * Decides the winner of the whole match. A player with an empty hand and
+     * an empty discard pile loses: it sets {@code winner} and
+     * {@code matchend}.
+     */
     public void decideWinner() {
         if (hand1.isEmpty() && discardPile1.isEmpty()) {
             winner = 2;
@@ -57,7 +74,11 @@ public class Logic {
         }
     }
 
-    // War logic
+    /**
+     * Console version of a war: each player plays 3 face-down cards and then
+     * a deciding card, and the table goes to the winner. Only works when
+     * {@code iswar} is true. Not used by the graphical interface.
+     */
     public void war() {
 
         // Only works if war is declared (iswar = true)
@@ -111,7 +132,13 @@ public class Logic {
         }
     }
 
-    // Choose which discardPile to put table to
+    /**
+     * Compares the last two cards of the table. A tie declares a war,
+     * otherwise the table goes to the discard pile of the round winner.
+     * Used by the console version only.
+     *
+     * @return 1 or 2 for the round winner, 0 for a tie
+     */
     public int decideTable() {
         int result;
         result = table.tableResult();
@@ -130,10 +157,14 @@ public class Logic {
         return result;
     }
 
-    // Play 1 round
-    // Player 1/2 play cards
-    // One click = one pair of cards on the table
-    // Returns false if nobody could play (a player ran out of cards during a war)
+    /**
+     * Plays one step: each player puts the top card of his hand on the
+     * table. If the two cards have the same rank, a war starts: each player
+     * adds 3 face-down cards and 1 face-up card.
+     *
+     * @return {@code false} if a player cannot play and the war is stopped,
+     *         {@code true} otherwise
+     */
     public boolean playCards() {
         if (iswar) {
             warWinner();             // if a player has no cards left, this ends the war
@@ -159,7 +190,11 @@ public class Logic {
         return true;
     }
 
-    // Called when the animation of a pair is over: now the game really moves the cards
+    /**
+     * Ends the current step once the animation is finished: the cards of
+     * the table move to the discard pile of the winner. The data structures
+     * are only updated here, not during the animation.
+     */
     public void finishStep() {
         if (warStep >= 1 && warStep <= 3) return;   // face-down cards: nothing to decide
 
@@ -182,7 +217,10 @@ public class Logic {
         decideWinner();
     }
 
-    // Decide table winner
+    /**
+     * Resolves the table in the console version: decides the round and plays
+     * the wars until there is a winner. Not used by the graphical interface.
+     */
     public void resolveTable() {
         // War checker
         do {
@@ -197,6 +235,11 @@ public class Logic {
         decideWinner();
     }
 
+    /**
+     * Plays a complete round in the console version ({@code playCards()}
+     * then {@code resolveTable()}). Does nothing if the match is over.
+     * Not used by the graphical interface.
+     */
     public void playRound() {
         // Do nothing if the match is already over
         if (matchend)

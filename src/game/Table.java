@@ -4,6 +4,13 @@ import cards.Card;
 
 import java.util.Stack;
 
+/**
+ * Cards played in the middle of the screen, stored in a
+ * {@code Stack<Card>}. It compares the last two cards played to find
+ * the winner of a round, or to detect a war.
+ *
+ * @author Soufiane Boudinar
+ */
 public class Table {
     private Stack<Card> table;
 

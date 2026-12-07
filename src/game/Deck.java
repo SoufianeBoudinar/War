@@ -8,6 +8,12 @@ import cards.Number;
 
 import java.util.Stack;
 
+/**
+ * Deck of 54 cards (52 cards and 2 jokers), stored in a {@code Stack<Card>}.
+ * It is created, shuffled and then dealt to the two players.
+ *
+ * @author Soufiane Boudinar
+ */
 public class Deck {
     private Stack<Card> deck;
     protected int decksize;
@@ -19,7 +25,7 @@ public class Deck {
     }
 
 
-    // Fill up deck with cards loops and addCard method
+    /** Fill up deck with cards loops and addCard method */
     public void makeDeck() {
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 4; j++){
@@ -42,10 +48,6 @@ public class Deck {
         }
     }
 
-    public void deckAnimation(){
-
-    }
-
     // Add card to deck
     public void addCard(Card card) {
         deck.push(card);
@@ -58,7 +60,7 @@ public class Deck {
         }
     }
 
-    // Shuffle using Fisher–Yates (Knuth) shuffle
+    /** Shuffles the deck randomly before the cards are dealt (rule R1). */
     public void shuffleDeck() {
         Card buffer = new Card();  // Hold temp cards
         int random = 0;
@@ -70,6 +72,7 @@ public class Deck {
         }
     }
 
+    /** Deals cards to players, each gets a half (27 cards) */
     public void dealCards(Hand hand1, Hand hand2) {
         int lastindex = decksize - 1;
         int middleindex = (lastindex) / 2;

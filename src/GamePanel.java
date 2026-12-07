@@ -8,6 +8,14 @@ import cards.Card;
 import game.DiscardPile;
 import game.EmptyHandException;
 
+/**
+ * Panel that draws the table, the piles and the cards, and animates
+ * each round with a {@code javax.swing.Timer} (60 frames per second).
+ * A round has three phases: FLY (cards fly to the table), WAIT (cards
+ * stay on the table) and COLLECT (cards fly to the winner's discard pile).
+ *
+ * @author Soufiane Boudinar
+ */
 class GamePanel extends JPanel implements ActionListener {
     int tick = 1;
     int deckIndex = 0;
@@ -77,8 +85,8 @@ class GamePanel extends JPanel implements ActionListener {
     final int WAIT = 2;             // cards rest on the table
     final int COLLECT = 3;          // cards fly to the winner's pile
     int animTick = 0;
-    final int ANIM_TICKS = 6;      // length of each flight (20 ticks = 1/3 second)
-    final int WAIT_TICKS = 6;      // length of the rest (30 ticks = 1/2 second)
+    final int ANIM_TICKS = 30;      // length of each flight (20 ticks = 1/3 second)
+    final int WAIT_TICKS = 50;      // length of the rest (30 ticks = 1/2 second)
     int roundWinner = 0;            // 1 or 2, decided at the end of the wait
 
     //Deck loop
@@ -86,8 +94,14 @@ class GamePanel extends JPanel implements ActionListener {
     Logic logic;
     RoundListener listener;
 
+    /**
+     * Creates the panel: loads the background, the deck stack images, the
+     * falling card animation and the 54 card images from the classpath,
+     * then starts the 60 frames per second timer.
+     *
+     * @param logic the rules and data of the match to display
+     */
     public GamePanel(Logic logic) {
-
         this.logic = logic;
         setPreferredSize(new Dimension(tableWidth, tableHeight));
 
@@ -125,6 +139,11 @@ class GamePanel extends JPanel implements ActionListener {
     }
 
     // Overridden methods
+    /**
+     * Draws the introduction or the game, depending on the current state.
+     *
+     * @param g the graphics context
+     */
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -134,6 +153,12 @@ class GamePanel extends JPanel implements ActionListener {
             drawPlaying(g);
     }
 
+    /**
+     * Called by the timer on every tick: updates the positions, asks for a
+     * redraw and increases the tick counter.
+     *
+     * @param e the timer event
+     */
     @Override
     public void actionPerformed(ActionEvent e) {
         if (intro)
@@ -145,6 +170,7 @@ class GamePanel extends JPanel implements ActionListener {
     }
 
     // Custom methods
+    /** Moves the falling card of the introduction down, and restarts it at the top. */
     public void moveIntro() {
         int fallingCardYMax = (tableHeight - cardHeight) / 2 - offsetY - cardHeight;
         // Corrects postion of falling card
@@ -154,11 +180,19 @@ class GamePanel extends JPanel implements ActionListener {
             fallingCardY += velocityY;
     }
 
+    /** Moves the cards of the current round, if an animation is running. */
     public void movePlaying() {
         if (animating)
             moveRound();
     }
 
+    /**
+     * Draws the introduction: the deck that grows and the falling card.
+     * When the deck is full, it starts the game and calls
+     * {@code introFinished()} on the listener.
+     *
+     * @param g the graphics context
+     */
     public void drawIntro(Graphics g) {
         //Background
         g.drawImage(backGroundImage, 0, 0, tableWidth, tableHeight, null);
@@ -176,6 +210,12 @@ class GamePanel extends JPanel implements ActionListener {
         }
     }
 
+    /**
+     * Draws the game: the background, the two hands, the two discard piles
+     * and the cards on the table.
+     *
+     * @param g the graphics context
+     */
     public void drawPlaying(Graphics g) {
         //Background
         g.drawImage(backGroundImage, 0, 0, tableWidth, tableHeight, null);
@@ -190,6 +230,12 @@ class GamePanel extends JPanel implements ActionListener {
         drawTable(g);
     }
 
+    /**
+            * Draws the deck image of the introduction. The deck grows one level
+     * every half second.
+     *
+             * @param g the graphics context
+     */
     public void updateDeckIntro(Graphics g) {
         if (tick % 30 == 0) {
             if (deckIndex < 6) {
@@ -199,6 +245,12 @@ class GamePanel extends JPanel implements ActionListener {
         g.drawImage(deckImages.get(deckIndex), deckX, deckY, cardWidth, cardHeight, null);
     }
 
+    /**
+     * Draws the falling card of the introduction and changes its image
+     * every 4 ticks.
+     *
+     * @param g the graphics context
+     */
     public void updateFallingCard(Graphics g) {
         if (tick % 4 == 0) {
             animationIndex++;
@@ -207,18 +259,33 @@ class GamePanel extends JPanel implements ActionListener {
         g.drawImage(AnimationImages.get(animationIndex), fallingCardX, fallingCardY, cardWidth, cardHeight, null);
     }
 
+
+    /** Increases the tick counter, which goes back to 1 after 60 ticks. */
     public void tick() {
         tick++;
         if (tick > 60) tick = 1;
     }
 
-    // Turns a card count (0-54) into a stack image number (0-6), or -1 if empty
+    /**
+     * Turns a number of cards into the number of the stack image to draw.
+     *
+     * @param count the number of cards (0 to 54)
+     * @return the image index from 0 to 6, or -1 if there is no card
+     */
     public int stackIndex(int count) {
         if (count == 0) return -1;
         return (count - 1) * 7 / 54;
     }
 
-    // Draws a stack picture that matches the number of cards
+    /**
+     * Draws a face-down stack whose height matches the number of cards.
+     * Draws nothing if the count is 0.
+     *
+     * @param g     the graphics context
+     * @param count the number of cards in the stack
+     * @param x     the x position of the stack
+     * @param y     the y position of the stack
+     */
     public void drawStack(Graphics g, int count, int x, int y) {
         int index = stackIndex(count);
         if (index >= 0) {
@@ -226,7 +293,15 @@ class GamePanel extends JPanel implements ActionListener {
         }
     }
 
-    // Draws a discard pile: the stack (shows how many cards) with the top card face up on it
+    /**
+     * Draws a discard pile: the stack image with the last card won face up
+     * on top. Draws nothing if the pile is empty.
+     *
+     * @param g    the graphics context
+     * @param pile the discard pile to draw
+     * @param x    the x position of the pile
+     * @param y    the y position of the pile
+     */
     public void drawPile(Graphics g, DiscardPile pile, int x, int y) {
         Card top = pile.topCard();
         if (top == null) return;   // empty pile: draw nothing
@@ -243,7 +318,12 @@ class GamePanel extends JPanel implements ActionListener {
                 32 * cardWidth / 38, 42 * cardHeight / 48, null);
     }
 
-    // Called by the button: starts a round if the game is ready for one
+
+    /** Starts a round when the player clicks the button. The click is
+     * ignored during the introduction, during an animation and after the
+     * end of the match. If an {@code EmptyHandException} is caught, the
+     * winner of the match is decided and the window is informed.
+     */
     public void startRound() {
         if (intro || animating || logic.matchend) return;
 
@@ -268,7 +348,12 @@ class GamePanel extends JPanel implements ActionListener {
         if (listener != null) listener.roundStarted();
     }
 
-    // Called on every tick while cards are flying
+    /**
+     * Advances the animation of a round by one tick. The round has three
+     * phases: FLY (cards go to the table), WAIT (cards stay) and COLLECT
+     * (cards go to the winner's pile). Face-down war cards and ties end
+     * the round without the COLLECT phase.
+     */
     public void moveRound() {
         animTick++;
 
@@ -292,12 +377,22 @@ class GamePanel extends JPanel implements ActionListener {
         }
     }
 
-    // A position between start and end: animTick 0 gives start, ANIM_TICKS gives end
+    /**
+     * Computes a position between a start and an end, depending on the
+     * progress of the current flight.
+     *
+     * @param start the position at the beginning of the flight
+     * @param end   the position at the end of the flight
+     * @return the position for the current tick
+     */
     public int between(int start, int end) {
         return start + (end - start) * animTick / ANIM_TICKS;
     }
 
-    // The animation is over: now the game really moves the cards
+    /**
+     * Ends the animation: calls {@code finishStep()} so the game really
+     * moves the cards, then informs the window with {@code roundFinished()}.
+     */
     public void finishRound() {
         logic.finishStep();
         animating = false;
@@ -307,24 +402,47 @@ class GamePanel extends JPanel implements ActionListener {
         if (listener != null) listener.roundFinished();
     }
 
-    // Draws one card face up
+    /**
+     * Draws one card face up.
+     *
+     * @param g    the graphics context
+     * @param card the card to draw
+     * @param x    the x position
+     * @param y    the y position
+     */
     public void drawCard(Graphics g, Card card, int x, int y) {
         g.drawImage(cardImages.get(card.getImageName()), x, y, cardWidth, cardHeight, null);
     }
 
+    /**
+     * Sets the object informed of the progress of the rounds.
+     *
+     * @param listener the listener, usually the {@code Game} window
+     */
     public void setListener(RoundListener listener) {
         this.listener = listener;
     }
 
-    // The picture for the card at this position on the table
-// Pairs 0, 4, 8... are face up, all the other pairs are face down
+    /**
+     * Gives the image of a card on the table. In a war, the pairs 0, 4, 8...
+     * are face up and all the other pairs are face down.
+     *
+     * @param index the position of the card on the table
+     * @return the card image, or the back image if the card is face down
+     */
     public Image tableImage(int index) {
         if ((index / 2) % 4 == 0)
             return cardImages.get(logic.table.cardAt(index).getImageName());
         return cardImages.get("back");
     }
 
-    // Draws every card on the table, one pair per row
+    /**
+     * Draws all the cards of the table, one pair per row. The newest pair
+     * flies from the hands during FLY, and all the cards fly to the
+     * winner's pile during COLLECT.
+     *
+     * @param g the graphics context
+     */
     public void drawTable(Graphics g) {
         int pairs = logic.table.tableSize() / 2;
         for (int p = 0; p < pairs; p++) {
