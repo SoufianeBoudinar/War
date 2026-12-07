@@ -21,6 +21,7 @@ public class Logic {
     public int warcount = 0;
     int wartable4_result;
     int round = 0;
+    int warStep = 0;
 
     public Logic() {
         // Set up a new game
@@ -56,7 +57,7 @@ public class Logic {
         }
     }
 
-    // Manage war logic
+    // War logic
     public void war() {
 
         // Only works if war is declared (iswar = true)
@@ -131,7 +132,21 @@ public class Logic {
 
     // Play 1 round
     // Player 1/2 play cards
-    public void playCards() {
+    // One click = one pair of cards on the table
+    // Returns false if nobody could play (a player ran out of cards during a war)
+    public boolean playCards() {
+        if (iswar) {
+            warWinner();             // if a player has no cards left, this ends the war
+            if (!iswar) {
+                warStep = 0;
+                decideWinner();      // the player who still has cards wins the match
+                return false;
+            }
+            warStep++;               // 1, 2, 3 = face down, 4 = the deciding cards
+        } else {
+            warStep = 0;
+        }
+
         System.out.println("======Table " + round + "=======");
         round++;
 
@@ -141,6 +156,30 @@ public class Logic {
         lastCard1 = table.cardAt(table.tableSize() - 2);
         lastCard2 = table.cardAt(table.tableSize() - 1);
         table.showTable();
+        return true;
+    }
+
+    // Called when the animation of a pair is over: now the game really moves the cards
+    public void finishStep() {
+        if (warStep >= 1 && warStep <= 3) return;   // face-down cards: nothing to decide
+
+        int result = table.tableResult();
+        if (result == 0) {            // tie: war starts on the next click
+            iswar = true;
+            warStep = 0;
+            return;
+        }
+
+        if (result == 1) player1.tableToDiscard();
+        else player2.tableToDiscard();
+
+        if (warStep == 4) {           // war won: the winner's pile goes to his hand (your rule)
+            if (result == 1) player1.discardToHand();
+            else player2.discardToHand();
+            iswar = false;
+            warStep = 0;
+        }
+        decideWinner();
     }
 
     // Decide table winner

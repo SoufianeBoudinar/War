@@ -34,9 +34,9 @@ public class Player {
     public void playCard() {
 
 
-        if(hand.isEmpty() && discardPile.isEmpty()) {
-            return;
-        } else if(hand.isEmpty()) {
+        if (hand.isEmpty() && discardPile.isEmpty()) {
+            throw new EmptyHandException(player_id);
+        } else if (hand.isEmpty()) {
             discardToHand();
         }
 

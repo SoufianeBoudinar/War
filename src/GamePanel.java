@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import cards.Card;
 import game.DiscardPile;
+import game.EmptyHandException;
 
 class GamePanel extends JPanel implements ActionListener {
     int tick = 1;
@@ -76,8 +77,8 @@ class GamePanel extends JPanel implements ActionListener {
     final int WAIT = 2;             // cards rest on the table
     final int COLLECT = 3;          // cards fly to the winner's pile
     int animTick = 0;
-    final int ANIM_TICKS = 40;      // length of each flight (20 ticks = 1/3 second)
-    final int WAIT_TICKS = 60;      // length of the rest (30 ticks = 1/2 second)
+    final int ANIM_TICKS = 6;      // length of each flight (20 ticks = 1/3 second)
+    final int WAIT_TICKS = 6;      // length of the rest (30 ticks = 1/2 second)
     int roundWinner = 0;            // 1 or 2, decided at the end of the wait
 
     //Deck loop
@@ -116,6 +117,7 @@ class GamePanel extends JPanel implements ActionListener {
         }
         cardImages.put("j1", new ImageIcon(getClass().getResource("./assets/cards/j1.png")).getImage());
         cardImages.put("j2", new ImageIcon(getClass().getResource("./assets/cards/j2.png")).getImage());
+        cardImages.put("back", new ImageIcon(getClass().getResource("./assets/cards/back.png")).getImage());
 
         //Game loop
         gameLoop = new Timer(1000 / 60, this);
@@ -145,13 +147,11 @@ class GamePanel extends JPanel implements ActionListener {
     // Custom methods
     public void moveIntro() {
         int fallingCardYMax = (tableHeight - cardHeight) / 2 - offsetY - cardHeight;
-
         // Corrects postion of falling card
         if (fallingCardY >= fallingCardYMax) {
             fallingCardY = 0;
         } else
             fallingCardY += velocityY;
-
     }
 
     public void movePlaying() {
@@ -186,28 +186,8 @@ class GamePanel extends JPanel implements ActionListener {
         drawStack(g, logic.hand2.handSize(), hand2X, hand2Y);
         drawPile(g, logic.discardPile2, pile2X, pile2Y);
 
-        //Cards on the table (last round)
-        if (animating) {
-            if (phase == FLY) {
-                // Cards flying from the hands to the table
-                drawCard(g, logic.lastCard1, between(hand1X, table1X), between(hand1Y, tableY));
-                drawCard(g, logic.lastCard2, between(hand2X, table2X), between(hand2Y, tableY));
-            } else if (phase == WAIT) {
-                // Cards resting on the table
-                drawCard(g, logic.lastCard1, table1X, tableY);
-                drawCard(g, logic.lastCard2, table2X, tableY);
-            } else if (phase == COLLECT) {
-                // Cards flying from the table to the winner's pile
-                int pileX = pile1X;
-                int pileY = pile1Y;
-                if (roundWinner == 2) {
-                    pileX = pile2X;
-                    pileY = pile2Y;
-                }
-                drawCard(g, logic.lastCard2, between(table2X, pileX), between(tableY, pileY));
-                drawCard(g, logic.lastCard1, between(table1X, pileX), between(tableY, pileY));
-            }
-        }
+        //Cards on the table
+        drawTable(g);
     }
 
     public void updateDeckIntro(Graphics g) {
@@ -257,7 +237,6 @@ class GamePanel extends JPanel implements ActionListener {
 
         // 2. The face-up card, placed on the stack's own top card
         // The stack picture is 38x48 and its top card is 32x42,
-        // (6 - k) pixels in from the corner
         int cardX = x + (6 - k) * cardWidth / 38;
         int cardY = y + (6 - k) * cardHeight / 48;
         g.drawImage(cardImages.get(top.getImageName()), cardX, cardY,
@@ -267,7 +246,22 @@ class GamePanel extends JPanel implements ActionListener {
     // Called by the button: starts a round if the game is ready for one
     public void startRound() {
         if (intro || animating || logic.matchend) return;
-        logic.playCards();
+
+        try {
+            if (!logic.playCards()) {   // nobody could play: the game is over
+                if (logic.matchend)
+                    System.out.println("Winner: Player " + logic.winner);
+                if (listener != null) listener.roundFinished();
+                return;
+            }
+        } catch (EmptyHandException e) {
+            // A player had no cards: print the message and end the match
+            System.out.println(e.getMessage());
+            logic.decideWinner();
+            if (listener != null) listener.roundFinished();
+            return;
+        }
+
         animating = true;
         phase = FLY;
         animTick = 0;
@@ -279,13 +273,16 @@ class GamePanel extends JPanel implements ActionListener {
         animTick++;
 
         if (phase == FLY && animTick >= ANIM_TICKS) {
-            phase = WAIT;
-            animTick = 0;
+            if (logic.warStep >= 1 && logic.warStep <= 3) {
+                finishRound();   // face-down cards: they just stay on the table
+            } else {
+                phase = WAIT;
+                animTick = 0;
+            }
         } else if (phase == WAIT && animTick >= WAIT_TICKS) {
-            // Look at who wins; nothing is moved in the game yet
             roundWinner = logic.table.tableResult();
             if (roundWinner == 0) {
-                finishRound();   // a tie means war, not animated yet
+                finishRound();   // tie: war starts on the next click
             } else {
                 phase = COLLECT;
                 animTick = 0;
@@ -302,7 +299,7 @@ class GamePanel extends JPanel implements ActionListener {
 
     // The animation is over: now the game really moves the cards
     public void finishRound() {
-        logic.resolveTable();
+        logic.finishStep();
         animating = false;
         phase = 0;
         if (logic.matchend)
@@ -317,5 +314,48 @@ class GamePanel extends JPanel implements ActionListener {
 
     public void setListener(RoundListener listener) {
         this.listener = listener;
+    }
+
+    // The picture for the card at this position on the table
+// Pairs 0, 4, 8... are face up, all the other pairs are face down
+    public Image tableImage(int index) {
+        if ((index / 2) % 4 == 0)
+            return cardImages.get(logic.table.cardAt(index).getImageName());
+        return cardImages.get("back");
+    }
+
+    // Draws every card on the table, one pair per row
+    public void drawTable(Graphics g) {
+        int pairs = logic.table.tableSize() / 2;
+        for (int p = 0; p < pairs; p++) {
+            int y = tableY + Math.min(p, 12) * 8;   // each pair a bit lower than the one before
+            int x1 = table1X;
+            int y1 = y;
+            int x2 = table2X;
+            int y2 = y;
+
+            if (animating && phase == FLY && p == pairs - 1) {
+                // the newest pair flies in from the hands
+                x1 = between(hand1X, table1X);
+                y1 = between(hand1Y, y);
+                x2 = between(hand2X, table2X);
+                y2 = between(hand2Y, y);
+            } else if (animating && phase == COLLECT) {
+                // all the cards fly to the winner's pile
+                int pileX = pile1X;
+                int pileY = pile1Y;
+                if (roundWinner == 2) {
+                    pileX = pile2X;
+                    pileY = pile2Y;
+                }
+                x1 = between(table1X, pileX);
+                y1 = between(y, pileY);
+                x2 = between(table2X, pileX);
+                y2 = between(y, pileY);
+            }
+
+            g.drawImage(tableImage(2 * p), x1, y1, cardWidth, cardHeight, null);
+            g.drawImage(tableImage(2 * p + 1), x2, y2, cardWidth, cardHeight, null);
+        }
     }
 }

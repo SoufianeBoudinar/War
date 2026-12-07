@@ -293,18 +293,14 @@
 	- cause: gave each image 4 frames which leaves it at 4/60 = 0.0667 secs
 	- also each card goes 55 pixel per frame so 0 -> 55 -> 110 -> 165
 	
-	(New animation plan)
+
 	
 	
 
 
 
 
-before we go into war, i dont rushed this whole process of animation part and just copy pasted most of the stuff. I want first to understand most of the stuff we did here before we proceed intor war.
-I want you to check from the prompt i sent you the state of Game.java right before we split it and Main. And i want you to compile a list of the changes we made from there to now.
-Make sure the return you give me is not a wall of text, make it simple stupid. I want to understand first what happened then we detail for each step what we added. 
-If you want me to send you the new files so it is easier for you before we proceed tell me.
-If you need anything from or if you are unsure about anything, dont assume stuff, ask me and i will answer
+
 
 
 
